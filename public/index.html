@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMGbundle — Extract &amp; ZIP website images</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%230b57d0'/><rect x='7' y='9' width='13' height='10' rx='3' fill='%23ffffff' fill-opacity='0.65'/><rect x='11' y='13' width='14' height='10' rx='3' fill='%23ffffff'/></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <a class="brand" href="/" id="brandHome" aria-label="IMGbundle Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect x="3" y="5" width="16" height="13" rx="4.5" fill="currentColor" opacity="0.32" />
+          <rect x="9" y="10" width="16" height="13" rx="4.5" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-name">IMGbundle</span>
+    </a>
+
+    <button type="button" class="theme-btn ripple-target" id="themeToggle" title="Switch light / dark theme" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z" />
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+    </button>
+  </header>
+
+  <main class="container" id="mainContainer">
+    <!-- Minimal Hero / URL Input -->
+    <section class="hero" id="heroSection">
+      <div class="hero-copy">
+        <h1>Every image on a link, bundled cleanly.</h1>
+        <p class="subtitle">
+          Paste any website URL to gather, preview, filter, and download its images as a single ZIP.
+        </p>
+      </div>
+
+      <form class="search-shell" id="extractForm" novalidate>
+        <div class="url-bar">
+          <div class="url-field">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13a5 5 0 007.54.54l2.83-2.83a5 5 0 00-7.07-7.07L11.7 5.24" />
+              <path d="M14 11a5 5 0 00-7.54-.54L3.63 13.3a5 5 0 007.07 7.07l1.6-1.6" />
+            </svg>
+            <input
+              type="url"
+              id="urlInput"
+              placeholder="Paste a website link (e.g. https://example.com)"
+              autocomplete="url"
+              spellcheck="false"
+              required
+            />
+            <button type="button" class="inline-pill ripple-target" id="clearUrlBtn" hidden>Clear</button>
+            <button type="button" class="inline-pill ripple-target" id="pasteUrlBtn">Paste</button>
+          </div>
+
+          <button type="submit" class="btn-filled ripple-target" id="extractBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.2-4.2" />
+            </svg>
+            <span>Extract</span>
+          </button>
+
+          <button type="button" class="btn-tonal-danger ripple-target hidden" id="cancelBtn">
+            Cancel
+          </button>
+        </div>
+
+        <div class="quick-row">
+          <div class="samples">
+            <span class="samples-label">Try</span>
+            <button type="button" class="sample-pill ripple-target" data-url="https://en.wikipedia.org/wiki/Solar_System">Wikipedia</button>
+            <button type="button" class="sample-pill ripple-target" data-url="https://www.nasa.gov/">NASA</button>
+            <button type="button" class="sample-pill ripple-target" data-url="https://commons.wikimedia.org/wiki/Main_Page">Wikimedia</button>
+          </div>
+
+          <button type="button" class="options-btn ripple-target" id="optionsToggle" aria-expanded="false" aria-controls="optionsPanel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="9" cy="7" r="2.2" fill="var(--canvas)" />
+              <circle cx="15" cy="17" r="2.2" fill="var(--canvas)" />
+            </svg>
+            <span>Options</span>
+          </button>
+        </div>
+
+        <div class="options-card hidden" id="optionsPanel">
+          <div class="options-grid">
+            <label class="m3-check">
+              <input type="checkbox" id="optCss" checked />
+              <span class="check-box"></span>
+              <span>CSS backgrounds</span>
+            </label>
+            <label class="m3-check">
+              <input type="checkbox" id="optSvg" checked />
+              <span class="check-box"></span>
+              <span>Inline SVGs</span>
+            </label>
+            <label class="m3-check">
+              <input type="checkbox" id="optDataUri" checked />
+              <span class="check-box"></span>
+              <span>Embedded data URIs</span>
+            </label>
+            <label class="m3-check">
+              <input type="checkbox" id="optLinks" checked />
+              <span class="check-box"></span>
+              <span>Linked image files</span>
+            </label>
+            <label class="m3-check">
+              <input type="checkbox" id="optScripts" checked />
+              <span class="check-box"></span>
+              <span>JSON-LD &amp; scripts</span>
+            </label>
+            <label class="m3-check">
+              <input type="checkbox" id="optMeta" checked />
+              <span class="check-box"></span>
+              <span>Open Graph &amp; icons</span>
+            </label>
+            <label class="m3-check">
+              <input type="checkbox" id="optDedupe" checked />
+              <span class="check-box"></span>
+              <span>Skip duplicates</span>
+            </label>
+            <label class="max-field">
+              <span>Max images</span>
+              <input type="number" id="optMaxImages" min="10" max="600" step="10" value="250" />
+            </label>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Error Notice -->
+    <div class="error-banner hidden" id="errorBanner" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9.5" />
+        <line x1="12" y1="8" x2="12" y2="12.5" />
+        <circle cx="12" cy="16" r="0.6" fill="currentColor" />
+      </svg>
+      <span id="errorText"></span>
+      <button type="button" class="banner-close" id="dismissErrorBtn" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Live Extraction Progress -->
+    <section class="progress-card hidden" id="progressCard" aria-live="polite">
+      <div class="progress-head">
+        <div class="progress-label">
+          <span class="m3-spinner" aria-hidden="true"></span>
+          <span id="progressMessage">Connecting...</span>
+        </div>
+        <span class="progress-count" id="progressCounter">0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-sub" id="progressSub"></div>
+    </section>
+
+    <!-- Results -->
+    <section class="results-section hidden" id="resultsSection">
+      <div class="results-header">
+        <div class="results-title-wrap">
+          <h2 id="pageTitle">Images</h2>
+          <a id="sourceLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+
+        <div class="stats-inline">
+          <span class="stat-chip"><strong id="statVerified">0</strong> verified</span>
+          <span class="stat-chip"><strong id="statSkipped">0</strong> skipped</span>
+          <span class="stat-chip"><strong id="statSize">0 B</strong></span>
+          <span class="stat-chip" id="statTime">—</span>
+        </div>
+      </div>
+
+      <!-- Filter Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-primary">
+          <div class="search-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.2-4.2" />
+            </svg>
+            <input type="text" id="filterSearch" placeholder="Filter by name, alt, or URL..." />
+          </div>
+
+          <!-- Custom Bubbly Google-style Dropdowns -->
+          <div class="m3-select" data-select="size" id="selectSize">
+            <button type="button" class="m3-select-trigger ripple-target" aria-haspopup="listbox" aria-expanded="false">
+              <span class="m3-select-label">All sizes</span>
+              <svg class="m3-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <ul class="m3-select-menu hidden" role="listbox" tabindex="-1">
+              <li role="option" data-value="0" aria-selected="true">All sizes</li>
+              <li role="option" data-value="64">≥ 64 px</li>
+              <li role="option" data-value="200">≥ 200 px</li>
+              <li role="option" data-value="400">≥ 400 px</li>
+              <li role="option" data-value="800">≥ 800 px</li>
+              <li role="option" data-value="1200">≥ 1200 px</li>
+            </ul>
+          </div>
+
+          <div class="m3-select" data-select="source" id="selectSource">
+            <button type="button" class="m3-select-trigger ripple-target" aria-haspopup="listbox" aria-expanded="false">
+              <span class="m3-select-label">All sources</span>
+              <svg class="m3-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <ul class="m3-select-menu hidden" role="listbox" tabindex="-1">
+              <li role="option" data-value="all" aria-selected="true">All sources</li>
+              <li role="option" data-value="img">&lt;img&gt; tag</li>
+              <li role="option" data-value="srcset">srcset / picture</li>
+              <li role="option" data-value="lazy">Lazy-loaded</li>
+              <li role="option" data-value="css">CSS background</li>
+              <li role="option" data-value="svg">Inline SVG</li>
+              <li role="option" data-value="data-uri">Data URI</li>
+              <li role="option" data-value="meta">Meta / OG</li>
+              <li role="option" data-value="icon">Favicon / Icon</li>
+              <li role="option" data-value="link">Linked image</li>
+              <li role="option" data-value="json-ld">JSON-LD</li>
+              <li role="option" data-value="script">Script embedded</li>
+              <li role="option" data-value="video">Video poster</li>
+            </ul>
+          </div>
+
+          <div class="m3-select" data-select="sort" id="selectSort">
+            <button type="button" class="m3-select-trigger ripple-target" aria-haspopup="listbox" aria-expanded="false">
+              <span class="m3-select-label">Page order</span>
+              <svg class="m3-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <ul class="m3-select-menu hidden" role="listbox" tabindex="-1">
+              <li role="option" data-value="order" aria-selected="true">Page order</li>
+              <li role="option" data-value="size-desc">Largest file</li>
+              <li role="option" data-value="res-desc">Highest resolution</li>
+              <li role="option" data-value="name-asc">Name A–Z</li>
+              <li role="option" data-value="format">Format</li>
+            </ul>
+          </div>
+
+          <!-- Natural / Square Segmented View Toggle -->
+          <div class="segmented" role="group" aria-label="Image aspect ratio">
+            <button type="button" class="seg-btn active ripple-target" data-view="original" id="viewOriginalBtn" title="Show images in natural aspect ratios">Original</button>
+            <button type="button" class="seg-btn ripple-target" data-view="square" id="viewSquareBtn" title="Show uniform square tiles">Square</button>
+          </div>
+        </div>
+
+        <div class="toolbar-secondary">
+          <div class="format-chips" id="formatChips"></div>
+
+          <div class="selection-actions">
+            <span class="shown-hint" id="shownCountHint"></span>
+            <button type="button" class="text-pill ripple-target" id="selectVisibleBtn">Select shown</button>
+            <button type="button" class="text-pill ripple-target" id="deselectAllBtn">Clear</button>
+            <button type="button" class="text-pill ripple-target" id="invertSelectionBtn">Invert</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery Grid (Original masonry OR Square uniform grid) -->
+      <div class="gallery view-original" id="galleryGrid"></div>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <p id="emptyStateText">No images match your current filters.</p>
+        <button type="button" class="btn-tonal ripple-target" id="resetFiltersBtn">Reset filters</button>
+      </div>
+
+      <!-- Skipped / Failed Drawer -->
+      <details class="skipped-drawer hidden" id="skippedDrawer">
+        <summary>
+          <span>Skipped or unreachable URLs</span>
+          <span class="skipped-count" id="skippedBadge">0</span>
+        </summary>
+        <div class="skipped-table-wrap">
+          <table class="skipped-table">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>URL</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="skippedBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Action Bar -->
+  <div class="floating-dock hidden" id="floatingDock" role="region" aria-label="Download actions">
+    <div class="dock-summary">
+      <strong id="selectedCountLabel">0 selected</strong>
+      <span class="dock-sep">·</span>
+      <span id="selectedSizeLabel">0 B</span>
+    </div>
+
+    <div class="dock-options">
+      <label class="dock-toggle" title="Group into images/, vectors/, icons/, backgrounds/ folders">
+        <input type="checkbox" id="zipFolders" />
+        <span>Folders</span>
+      </label>
+      <label class="dock-toggle" title="Include manifest.json metadata index">
+        <input type="checkbox" id="zipManifest" checked />
+        <span>Manifest</span>
+      </label>
+    </div>
+
+    <button type="button" class="btn-download ripple-target" id="downloadZipBtn" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      <span id="downloadZipLabel">Download ZIP</span>
+    </button>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-topbar">
+        <div class="lightbox-title" id="lbFilename">image.jpg</div>
+        <div class="lightbox-controls">
+          <button type="button" class="lb-pill ripple-target" id="lbToggleSelect" title="Select / deselect (Space)">
+            <span id="lbSelectLabel">Selected</span>
+          </button>
+          <button type="button" class="lb-pill ripple-target" id="lbCheckerToggle" title="Toggle transparency grid">Grid</button>
+          <button type="button" class="lb-pill ripple-target" id="lbCopyUrl" title="Copy original URL">Copy URL</button>
+          <a class="lb-pill ripple-target" id="lbOpenOrig" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+          <a class="lb-pill primary ripple-target" id="lbDownload" href="#" download>Download</a>
+          <button type="button" class="lb-close ripple-target" id="lbClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage checkerboard" id="lbStage">
+        <button type="button" class="lb-nav lb-prev ripple-target" id="lbPrev" aria-label="Previous image">&#8249;</button>
+        <img id="lbImg" src="" alt="" />
+        <button type="button" class="lb-nav lb-next ripple-target" id="lbNext" aria-label="Next image">&#8250;</button>
+      </div>
+
+      <div class="lightbox-meta" id="lbMeta"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
