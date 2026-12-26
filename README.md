@@ -1,6 +1,6 @@
 # IMGbundle
 
-A lightweight local web app that takes a website URL, finds and verifies its images, and packs your selection into a ZIP file.
+A lightweight local web app that takes a website URL, finds and verifies its images, and packs your selection into a ZIP file, or you can download them separately.
 
 ## What it does
 
@@ -20,7 +20,7 @@ A lightweight local web app that takes a website URL, finds and verifies its ima
 
 ```bash
 git clone https://github.com/ayushkrsingh/ImagesFromURLs
-cd ImageFromURLs
+cd ImagesFromURLs
 pip install -r requirements.txt
 python3 server.py
 ```
@@ -52,21 +52,6 @@ image-extractor/
     └── fonts/         # Self-hosted Montserrat variable font
 ```
 
-## API
-
-- `GET /api/extract-stream?url=<url>` — Server-Sent Events stream of verified images as they download.
-- `POST /api/extract` — Non-streaming JSON extraction (`{"url": "...", "options": {...}}`).
-- `GET /api/file/<job_id>/<item_id>` — Serves a cached verified image (`?download=1` for attachment).
-- `POST /api/download-zip` — Returns a ZIP archive for the selected image IDs.
-- `GET /api/health` — Basic health check.
-
-## Tests
-
-```bash
-python3 test_extractor.py
-```
-
 ## Notes
 
 - Static HTML, server-rendered pages, CSS assets, and embedded JSON/script URLs are supported. Pages that render images exclusively with client-side JavaScript after load may not return every image.
-- Downloaded images are cached in a temporary directory and cleared automatically after 30 minutes.
