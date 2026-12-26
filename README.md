@@ -19,8 +19,8 @@ A lightweight local web app that takes a website URL, finds and verifies its ima
 ## Quick start
 
 ```bash
-git clone <your-repo-url>
-cd image-extractor
+git clone https://github.com/ayushkrsingh/ImagesFromURLs
+cd ImageFromURLs
 pip install -r requirements.txt
 python3 server.py
 ```
